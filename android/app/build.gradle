@@ -1,0 +1,81 @@
+// پوستهٔ WebView سیم‌وزر — سازنده: Hamid Yarali (حمید یارعلی)
+// پیش از بیلد، وب را بسازید:  npm ci && npm run build:web   (خروجی: build/www)
+plugins { id 'com.android.application' }
+
+def pkgJson = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def v = pkgJson.version.tokenize('.').collect { it.toInteger() }
+def computedVersionCode = v[0] * 10000 + v[1] * 100 + v[2]
+
+// کلید ریلیز: از متغیرهای محیطی (CI) یا فایل Keystore/keystore.properties. هرگز fallback به کلید دیباگ نداریم.
+def ksProps = new Properties()
+def ksFile = file(System.getenv('KEYSTORE_PROPERTIES') ?: '../../../Keystore/keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+def ksPathRaw = System.getenv('KEYSTORE_FILE')   ?: ksProps['storeFile']
+def ksPath  = ksPathRaw ? (new File(ksPathRaw).isAbsolute() ? ksPathRaw : new File(ksFile.parentFile, ksPathRaw).path) : null
+def ksPass  = System.getenv('KEYSTORE_PASSWORD') ?: ksProps['storePassword']
+def ksAlias = System.getenv('KEY_ALIAS')         ?: ksProps['keyAlias']
+def keyPass = System.getenv('KEY_PASSWORD')      ?: ksProps['keyPassword']
+def hasReleaseKey = ksPath && file(ksPath).exists() && ksPass && ksAlias && keyPass
+
+android {
+    namespace 'com.hamidyarali.simozar'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.hamidyarali.simozar'
+        minSdk 24
+        targetSdk 34
+        versionCode computedVersionCode
+        versionName pkgJson.version
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias ksAlias
+                keyPassword keyPass
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            debuggable false
+            if (hasReleaseKey) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { checkReleaseBuilds false }
+}
+
+// وب بیلدشده را به assets/www کپی می‌کنیم
+def webAssets = layout.buildDirectory.dir('generated/webassets')
+tasks.register('copyWeb', Copy) {
+    from(file('../../build/www')) { into 'www' }
+    into webAssets
+    doFirst {
+        if (!file('../../build/www/index.html').exists())
+            throw new GradleException('ابتدا وب را بسازید: npm ci && npm run build:web')
+    }
+}
+android.sourceSets.main.assets.srcDir(webAssets)
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'copyWeb' }
+
+// بدون کلید ریلیز، خروجی ریلیز ساخته نمی‌شود (برای جلوگیری از رد شدن در کافه‌بازار)
+afterEvaluate {
+    tasks.matching { it.name in ['packageRelease', 'bundleRelease'] }.configureEach {
+        doFirst {
+            if (!hasReleaseKey) throw new GradleException('کلید ریلیز پیدا نشد؛ ابتدا node scripts/make-keystore.mjs یا متغیرهای KEYSTORE_* را تنظیم کنید. (fallback به کلید دیباگ ممنوع است)')
+        }
+    }
+}
