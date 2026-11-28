@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19C79A"/><stop offset=".5" stop-color="#0B7A66"/><stop offset="1" stop-color="#052F33"/></linearGradient>
+ <radialGradient id="glow" cx=".3" cy=".18" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#D5DEE9"/><stop offset="1" stop-color="#8FA3BA"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0B3"/><stop offset=".5" stop-color="#FBBF24"/><stop offset="1" stop-color="#C96A06"/></linearGradient>
+ <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="15" flood-color="#00140F" flood-opacity=".5"/></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/><rect width="512" height="512" rx="112" fill="url(#glow)"/>
+<g opacity=".10" fill="none" stroke="#fff" stroke-width="2"><circle cx="256" cy="256" r="228"/><circle cx="256" cy="256" r="206"/></g>
+<g filter="url(#sh)">
+ <circle cx="256" cy="256" r="166" fill="#8A5A0B"/>
+ <path d="M256 96A160 160 0 0 0 256 416Z" fill="url(#silver)"/>
+ <path d="M256 96A160 160 0 0 1 256 416Z" fill="url(#gold)"/>
+</g>
+<circle cx="256" cy="256" r="160" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
+<circle cx="256" cy="256" r="128" fill="none" stroke="#000" stroke-opacity=".13" stroke-width="7"/>
+<path d="M256 100V412" stroke="#000" stroke-opacity=".16" stroke-width="3"/>
+<path d="M132 190A150 150 0 0 1 250 108" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="10" stroke-linecap="round"/>
+<g fill="none" stroke="#053B36" stroke-width="27" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M172 318L226 264L262 296L346 198"/><path d="M296 198H346V248"/>
+</g>
+</svg>

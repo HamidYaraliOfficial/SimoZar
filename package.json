@@ -1,0 +1,20 @@
+{
+  "name": "simozar",
+  "version": "1.0.0",
+  "description": "سیم‌وزر — مدیریت مالی شخصی آفلاین (اندروید) | SimoZar — offline personal finance manager",
+  "author": "Hamid Yarali (حمید یارعلی)",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/logic.test.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "check:es": "es-check es2018 build/www/app.js build/www/boot.js",
+    "build:apk": "node scripts/build-apk.mjs",
+    "keystore": "node scripts/make-keystore.mjs"
+  },
+  "devDependencies": {
+    "es-check": "^9.1.0",
+    "esbuild": "^0.25.0"
+  }
+}
